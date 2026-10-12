@@ -41,6 +41,7 @@ return {
       ensure_installed = {
         "clangd",
         "pyright",
+        "ruby_lsp",
         "gopls",
         "eslint",
         "ts_ls",

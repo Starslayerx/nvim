@@ -279,6 +279,7 @@ return {
         "vim",
         "vimdoc",
         "python",
+        "ruby",
         "javascript",
         "typescript",
         "html",
@@ -301,12 +302,12 @@ return {
           local filetype = vim.bo[args.buf].filetype
           if filetype ~= "" then
             pcall(vim.treesitter.start, args.buf)
-            -- 对 Python 重新启用 vim 语法引擎，让 pep8-indent 的 synID() 正常工作
+            -- Python 的 pep8-indent 和 Ruby 原生缩进依赖 synID()，保留 Vim syntax。
             -- 用 vim.schedule 延迟到 treesitter.start() 完全处理完之后
-            if filetype == "python" then
+            if filetype == "python" or filetype == "ruby" then
               vim.schedule(function()
-                if vim.api.nvim_buf_is_valid(args.buf) then
-                  vim.bo[args.buf].syntax = "python"
+                if vim.api.nvim_buf_is_valid(args.buf) and vim.bo[args.buf].filetype == filetype then
+                  vim.bo[args.buf].syntax = filetype
                 end
               end)
             end

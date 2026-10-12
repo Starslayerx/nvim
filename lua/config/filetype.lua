@@ -1,4 +1,16 @@
--- Jinja2/Flask 模板文件类型配置
+-- 文件类型专用配置
+
+-- Ruby 使用社区惯例的 2 空格缩进；indentexpr 由 Neovim 原生 Ruby indent 提供。
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("RubyIndent", { clear = true }),
+  pattern = "ruby",
+  callback = function(args)
+    vim.bo[args.buf].expandtab = true
+    vim.bo[args.buf].tabstop = 2
+    vim.bo[args.buf].shiftwidth = 2
+    vim.bo[args.buf].softtabstop = 2
+  end,
+})
 
 -- htmldjango parser 在混合 HTML/Jinja2 时高亮不稳定；提前注册，确保
 -- FileType autocmd 启动 treesitter 前就使用 html parser。

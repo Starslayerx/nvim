@@ -140,8 +140,8 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.formatoptions:remove("r")
     vim.opt_local.formatoptions:remove("o")
 
-    -- Python 文件保留 indentexpr 让 pep8-indent 插件工作，其他文件清空避免过度缩进
-    if vim.bo.filetype ~= "python" then
+    -- Python 保留 pep8-indent，Ruby 保留原生缩进（def/end、do/end 等）。
+    if vim.bo.filetype ~= "python" and vim.bo.filetype ~= "ruby" then
       vim.opt_local.indentexpr = ""
     end
   end,

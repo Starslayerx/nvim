@@ -412,6 +412,7 @@ return {
         c = { "clang-format" },
         cpp = { "clang-format" },
         python = { "ruff_fix", "ruff_format" },
+        ruby = { "rubocop" },
         javascript = { "prettier", stop_after_first = true },
         typescript = { "prettier", stop_after_first = true },
         javascriptreact = { "prettier", stop_after_first = true },
