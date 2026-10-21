@@ -26,6 +26,12 @@ return {
         local float_bg = colors.polar_night.bright
         local select_bg = colors.polar_night.light
 
+        -- HTML 地址保留颜色，但不显示会遮住代码中下划线的装饰线
+        highlights["@string.special.url.html"] = {
+          fg = colors.aurora.green,
+          underline = false,
+        }
+
         highlights.Visual = { fg = colors.snow_storm.brightest, bg = select_bg, bold = true }
         highlights.VisualNOS = { fg = colors.snow_storm.brightest, bg = select_bg, bold = true }
 
