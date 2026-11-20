@@ -420,12 +420,16 @@ return {
         html = { "djlint" },
         jinja = { "djlint" },
         htmldjango = { "djlint" },
+        ["jinja.html"] = { "djlint" },
         css = { "prettier", stop_after_first = true },
         scss = { "prettier", stop_after_first = true },
         json = { "prettier", stop_after_first = true },
         markdown = { "prettier", stop_after_first = true },
         yaml = { "yamlfmt" },
         lua = { "stylua" },
+        -- go 故意不在这里列出：留给 conform 的 lsp_format = "fallback"
+        -- 走 gopls 的 documentFormatting，这样能用上 gopls 的 gofumpt
+        -- 设置（纯 gofmt 会绕过它）。
         sh = { "shfmt" },
         dockerfile = { "dprint" },
         sql = { "sql_formatter" },
@@ -441,10 +445,16 @@ return {
           },
         },
         djlint = {
-          prepend_args = {
-            "--profile=django",
-            "--indent=2",
-          },
+          prepend_args = function(_, ctx)
+            -- Django 项目用 django profile，Jinja2 项目用 jinja profile；
+            -- 普通 HTML 不传 profile，交给 djlint 自己根据项目配置判定。
+            local profile = ({ htmldjango = "django", ["jinja.html"] = "jinja" })[ctx.buf and vim.bo[ctx.buf].filetype]
+            local args = { "--indent=2" }
+            if profile then
+              table.insert(args, 1, "--profile=" .. profile)
+            end
+            return args
+          end,
         },
         ruff_fix = {
           append_args = {

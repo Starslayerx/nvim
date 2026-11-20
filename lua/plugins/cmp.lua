@@ -38,6 +38,15 @@ return {
               end, items)
             end,
           },
+          snippets = {
+            -- 复合 filetype "jinja.html" 在 snippets 注册表里没有对应条目，
+            -- 显式挂上 friendly-snippets 的 html 片段（不改动片段内容）。
+            opts = {
+              extended_filetypes = {
+                ["jinja.html"] = { "html" },
+              },
+            },
+          },
           copilot = {
             name = "copilot",
             module = "blink-copilot",

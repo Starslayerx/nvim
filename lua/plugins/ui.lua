@@ -422,7 +422,8 @@ return {
     event = { "BufReadPost", "BufNewFile" },
     config = function()
       local function htmldjango_commentstring()
-        if vim.bo.filetype ~= "htmldjango" then
+        local ft = vim.bo.filetype
+        if ft ~= "htmldjango" and ft ~= "jinja.html" then
           return nil
         end
 

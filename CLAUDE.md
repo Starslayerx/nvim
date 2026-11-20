@@ -37,7 +37,24 @@ Mason auto-installs LSP servers: clangd, pyright, gopls, eslint, ts_ls, lua_ls, 
 Special configurations:
 - **pyright**: Type checking disabled (`typeCheckingMode = "off"`), automatic venv discovery (searches up 3 levels for .venv/venv/env)
 - **lua_ls**: Configured for Neovim API with `vim` global recognized
-- **Django templates**: Use HTML LS + Emmet. `jinja_lsp` is intentionally disabled because it cannot resolve Django's runtime template context and reports false errors.
+- **Templates (Django / Jinja2)**: HTML LS + Emmet only, no template semantic analysis, and no hand-written snippets. Provider situation (verified 2026-11): `vscode-html-languageservice` has zero Django/Jinja code; `jinja-lsp` 0.2.3 publishes `Undefined variable` diagnostics but returns **0 completion items** for `{% %}`, `{{ }}`, `|filter`, `post.`; friendly-snippets ships only `djangohtml` (0 jinja entries).
+- **djlint profile** follows the buffer filetype: `htmldjango` → `--profile=django`, `jinja.html` → `--profile=jinja`, plain `html` → djlint's own detection.
+
+### Template engine: one switch in `.envrc`
+
+`NVIM_TEMPLATE_ENGINE` in the project's `.envrc` selects the engine (default `jinja2`). `lua/config/filetype.lua` maps it to the filetype which in turn picks snippets and djlint profile:
+
+| engine | filetype | snippets (friendly-snippets) | djlint |
+| --- | --- | --- | --- |
+| `django` | `htmldjango` | html + djangohtml (`{% url %}`, `{% static %}`, `csrf`) | `--profile=django` |
+| `jinja2` (default) | `jinja.html` | html only (`extended_filetypes`) | `--profile=jinja` |
+
+HTML LS and Emmet are registered for both filetypes, so tag/attribute/htmx completion is identical in either engine.
+
+Caveats:
+1. `direnv.vim` exports env vars after `VimEnter`, i.e. after `BufRead`, so the filetype decision reads `.envrc` directly (`project_engine()`) instead of relying on `vim.env` alone. Env only wins when there is no `.envrc`.
+2. `.envrc` changes apply on `User DirenvLoaded` (`:DirenvExport` or reopening the project).
+3. Unknown values warn once and fall back to `jinja2`; per buffer you can still `:set ft=htmldjango` / `:set ft=jinja.html`.
 
 ### Completion System
 

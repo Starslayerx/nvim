@@ -135,6 +135,42 @@ return {
         },
       }
 
+      -- Go: gofumpt 和 staticcheck 分析器都已编译进 gopls 二进制，
+      -- 这里不需要额外安装 goimports/gofumpt/golangci-lint 就能拿到
+      -- gofmt+gofumpt 格式化和 staticcheck 级别的 lint 诊断。
+      vim.lsp.config.gopls = {
+        capabilities = capabilities,
+        settings = {
+          gopls = {
+            gofumpt = true, -- 比 gofmt 更严格的格式
+            staticcheck = true, -- staticcheck 分析器（S/A/ST 系列）
+            usePlaceholders = true, -- 补全函数参数占位符
+            vulncheck = "Off", -- 不主动提示依赖漏洞
+            directoryFilters = { "-.git", "-.vscode", "-node_modules", "-vendor" },
+            analyses = {
+              nilness = true,
+              unusedparams = true,
+              unusedwrite = true,
+            },
+            hints = {
+              parameterNames = true,
+              functionTypeParameters = true,
+              rangeVariableTypes = true,
+              compositeLiteralTypes = true,
+              compositeLiteralFields = true,
+              constantValues = true,
+            },
+            codelenses = {
+              generate = true,
+              test = true,
+              tidy = true,
+              upgrade_dependency = true,
+              vendor = true,
+            },
+          },
+        },
+      }
+
       -- 没有编译数据库时撤销 clangd 为孤立头文件选择的 Objective-C++ 模式，
       -- 再按扩展名使用 C/C++；真实项目参数仍以编译数据库为准。
       vim.lsp.config.clangd = {
@@ -145,10 +181,10 @@ return {
         },
       }
 
-      -- HTML LSP 特殊配置：同时服务于 htmldjango
+      -- HTML LSP 特殊配置：同时服务于 Django 与 Jinja2 模板
       vim.lsp.config.html = {
         capabilities = capabilities,
-        filetypes = { "html", "htmldjango" },
+        filetypes = { "html", "htmldjango", "jinja.html" },
         init_options = {
           provideFormatter = true,
           embeddedLanguages = { css = true, javascript = true },
@@ -175,10 +211,10 @@ return {
         filetypes = { "css", "scss", "less" },
       }
 
-      -- Emmet LSP 特殊配置：同时服务于 htmldjango
+      -- Emmet LSP 特殊配置：同时服务于 Django 与 Jinja2 模板
       vim.lsp.config.emmet_language_server = {
         capabilities = capabilities,
-        filetypes = { "html", "css", "scss", "less", "htmldjango" },
+        filetypes = { "html", "css", "scss", "less", "htmldjango", "jinja.html" },
       }
 
       -- 其他服务器使用默认配置
@@ -186,6 +222,7 @@ return {
         "clangd",
         "pyright",
         "lua_ls",
+        "gopls",
         "html",
         "cssls",
         "emmet_language_server",
