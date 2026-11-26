@@ -456,6 +456,17 @@ return {
             return args
           end,
         },
+        prettier = {
+          -- Markdown 里只排版正文，代码块保持原样：prettier 默认会用内嵌语言
+          -- （js/ts/css/json/html 等）重新格式化 fence 中的代码。
+          prepend_args = function(_, ctx)
+            local ft = ctx.buf and vim.bo[ctx.buf].filetype
+            if ft == "markdown" or ft == "markdown.mdx" then
+              return { "--embedded-language-formatting=off" }
+            end
+            return {}
+          end,
+        },
         ruff_fix = {
           append_args = {
             "--ignore",
