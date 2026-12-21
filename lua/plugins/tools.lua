@@ -493,4 +493,14 @@ return {
     ft = "python",
     enabled = true,
   },
+
+  -- 在左侧 signcolumn 显示 Vim 标记（m<字母> 设置）
+  {
+    "chentoast/marks.nvim",
+    event = "BufReadPost",
+    opts = {
+      -- 保留原生 m / ' / ` 键位，只负责在左侧显示标记
+      default_mappings = false,
+    },
+  },
 }
